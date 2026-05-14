@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>今日财运 · 六爻财运预测</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+
+  :root{
+    --red-deep:#8B0000;
+    --red-main:#C0392B;
+    --red-light:#E74C3C;
+    --gold:#FFD700;
+    --gold-dark:#DAA520;
+    --gold-light:#FFF8DC;
+    --bg-dark:#1a0a0a;
+    --card-bg:rgba(139,0,0,0.25);
+    --card-border:rgba(255,215,0,0.3);
+    --text-main:#FFF5E1;
+    --text-muted:rgba(255,245,225,0.65);
+    --shadow-gold:0 0 20px rgba(255,215,0,0.15);
+  }
+
+  body{
+    font-family:'Noto Serif SC',serif;
+    background:var(--bg-dark);
+    color:var(--text-main);
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  body::before{
+    content:'';position:fixed;top:0;left:0;right:0;bottom:0;
+    background:
+      radial-gradient(ellipse at 20% 0%,rgba(139,0,0,0.4) 0%,transparent 50%),
+      radial-gradient(ellipse at 80% 100%,rgba(139,0,0,0.3) 0%,transparent 50%),
+      radial-gradient(ellipse at 50% 50%,rgba(218,165,32,0.05) 0%,transparent 70%);
+    pointer-events:none;z-index:0;
+  }
+
+  .container{
+    max-width:420px;margin:0 auto;padding:20px 16px 40px;position:relative;z-index:1;
+  }
+
+  /* Header */
+  .header{text-align:center;padding:24px 0 20px;}
+  .header-title{
+    font-size:28px;font-weight:900;
+    background:linear-gradient(135deg,var(--gold),var(--gold-dark),var(--gold));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    letter-spacing:6px;
+    text-shadow:none;
+    filter:drop-shadow(0 2px 4px rgba(255,215,0,0.3));
+  }
+  .header-sub{font-size:13px;color:var(--text-muted);margin-top:6px;letter-spacing:2px;}
+  .header-line{
+    width:120px;height:1px;margin:14px auto 0;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+
+  /* Cards */
+  .card{
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:16px;padding:20px;margin-bottom:16px;
+    backdrop-filter:blur(10px);
+    box-shadow:var(--shadow-gold);
+    transition:transform 0.3s,box-shadow 0.3s;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(255,215,0,0.2);}
+
+  .card-label{
+    font-size:12px;color:var(--gold);letter-spacing:3px;text-transform:uppercase;
+    margin-bottom:12px;display:flex;align-items:center;gap:8px;
+  }
+  .card-label::before{
+    content:'';flex:1;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,215,0,0.3));
+  }
+  .card-label::after{
+    content:'';flex:1;height:1px;
+    background:linear-gradient(90deg,rgba(255,215,0,0.3),transparent);
+  }
+
+  /* Date Module */
+  .date-display{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;}
+  .date-block{
+    text-align:center;padding:10px 16px;
+    background:rgba(255,215,0,0.06);border-radius:12px;border:1px solid rgba(255,215,0,0.12);
+    min-width:70px;
+  }
+  .date-block .val{font-size:28px;font-weight:900;color:var(--gold);line-height:1.2;}
+  .date-block .label{font-size:11px;color:var(--text-muted);margin-top:4px;}
+  .date-weekday{
+    font-size:14px;color:var(--gold-dark);margin-top:10px;text-align:center;
+    letter-spacing:1px;
+  }
+  .lunar-info{font-size:13px;color:var(--text-muted);text-align:center;margin-top:6px;}
+
+  /* Yi/Ji */
+  .yiji-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;}
+  .yiji-box{
+    padding:16px;border-radius:14px;position:relative;overflow:hidden;
+  }
+  .yiji-box::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  }
+  .yiji-box.yi{
+    background:linear-gradient(135deg,rgba(255,215,0,0.1),rgba(255,215,0,0.03));
+    border:1px solid rgba(255,215,0,0.25);
+  }
+  .yiji-box.yi::before{background:linear-gradient(90deg,var(--gold),var(--gold-dark));}
+  .yiji-box.ji{
+    background:linear-gradient(135deg,rgba(255,69,0,0.1),rgba(255,69,0,0.03));
+    border:1px solid rgba(255,69,0,0.25);
+  }
+  .yiji-box.ji::before{background:linear-gradient(90deg,#ff6b6b,#e74c3c);}
+  .yiji-box .tag{
+    font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px;
+  }
+  .yiji-box.yi .tag{color:var(--gold);}
+  .yiji-box.ji .tag{color:#ff6b6b;}
+  .yiji-box .items{font-size:12px;color:var(--text-muted);line-height:2;}
+  .yiji-box.yi .items span{
+    display:inline-block;padding:3px 10px;margin:2px 3px;
+    background:rgba(255,215,0,0.1);border-radius:8px;font-size:12px;
+    color:rgba(255,245,225,0.85);border:1px solid rgba(255,215,0,0.15);
+  }
+  .yiji-box.ji .items span{
+    display:inline-block;padding:3px 10px;margin:2px 3px;
+    background:rgba(255,69,0,0.1);border-radius:8px;font-size:12px;
+    color:rgba(255,180,180,0.8);border:1px solid rgba(255,69,0,0.15);
+  }
+
+  /* Personal Info */
+  .form-group{margin-bottom:14px;}
+  .form-label{font-size:12px;color:var(--text-muted);margin-bottom:8px;display:block;letter-spacing:1px;}
+  .gender-selector{display:flex;gap:10px;}
+  .gender-btn{
+    flex:1;padding:12px;border-radius:12px;border:1px solid rgba(255,215,0,0.15);
+    background:rgba(255,255,255,0.03);color:var(--text-muted);
+    font-size:15px;cursor:pointer;transition:all 0.3s;
+    font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .gender-btn:hover{border-color:rgba(255,215,0,0.3);}
+  .gender-btn.active{
+    background:rgba(255,215,0,0.1);border-color:var(--gold);
+    color:var(--gold);box-shadow:0 0 15px rgba(255,215,0,0.1);
+  }
+  .gender-btn .icon{font-size:20px;}
+  .birthday-input{
+    width:100%;padding:14px 16px;border-radius:12px;
+    border:1px solid rgba(255,215,0,0.15);background:rgba(255,255,255,0.03);
+    color:var(--text-main);font-size:16px;font-family:inherit;
+    outline:none;transition:border-color 0.3s;
+    -webkit-appearance:none;
+  }
+  .birthday-input:focus{border-color:var(--gold);}
+  .birthday-input::-webkit-calendar-picker-indicator{filter:invert(1) sepia(1) saturate(3) hue-rotate(10deg);}
+  .birthday-row{display:flex;gap:8px;}
+  .birthday-row .bday-select{
+    flex:1;padding:14px 8px;border-radius:12px;text-align:center;
+    border:1px solid rgba(255,215,0,0.15);background:rgba(255,255,255,0.03);
+    color:var(--text-main);font-size:15px;font-family:inherit;
+    outline:none;transition:border-color 0.3s;
+    -webkit-appearance:none;appearance:none;
+    min-width:0;
+  }
+  .birthday-row .bday-select:focus{border-color:var(--gold);}
+  .birthday-row .bday-select option{background:#2a1515;color:#fff;}
+
+  /* Divination */
+  .divination-area{text-align:center;padding:10px 0;}
+  .coins-container{
+    display:flex;justify-content:center;gap:20px;margin-bottom:24px;
+    height:80px;align-items:center;
+  }
+  .coin{
+    width:64px;height:64px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,var(--gold),var(--gold-dark),#B8860B);
+    display:flex;align-items:center;justify-content:center;
+    font-size:24px;font-weight:900;color:var(--red-deep);
+    box-shadow:0 4px 15px rgba(255,215,0,0.3),inset 0 1px 2px rgba(255,255,255,0.5);
+    transition:transform 0.3s;position:relative;
+    border:2px solid rgba(255,255,255,0.2);
+  }
+  .coin.spinning{animation:coinSpin 0.6s ease-in-out;}
+  .coin .char{position:relative;z-index:1;}
+  @keyframes coinSpin{
+    0%{transform:rotateY(0deg) scale(1);}
+    50%{transform:rotateY(540deg) scale(0.8);}
+    100%{transform:rotateY(1080deg) scale(1);}
+  }
+
+  .div-btn{
+    padding:16px 48px;border-radius:50px;border:none;
+    background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+    color:var(--red-deep);font-size:18px;font-weight:900;
+    font-family:inherit;cursor:pointer;letter-spacing:4px;
+    box-shadow:0 4px 20px rgba(255,215,0,0.3);
+    transition:all 0.3s;position:relative;overflow:hidden;
+  }
+  .div-btn:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(255,215,0,0.4);}
+  .div-btn:active{transform:translateY(0);}
+  .div-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+  .div-btn::after{
+    content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+    background:linear-gradient(45deg,transparent 40%,rgba(255,255,255,0.3) 50%,transparent 60%);
+    transition:left 0.5s;
+  }
+  .div-btn:hover::after{left:100%;}
+
+  /* Result */
+  .result-area{
+    opacity:0;transform:translateY(20px);
+    transition:all 0.8s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events:none;
+  }
+  .result-area.show{opacity:1;transform:translateY(0);pointer-events:auto;}
+
+  .result-header{text-align:center;margin-bottom:20px;}
+  .result-level{
+    font-size:36px;font-weight:900;line-height:1.2;
+    padding:8px 24px;display:inline-block;
+    border-radius:16px;
+  }
+  .result-level.great{background:linear-gradient(135deg,rgba(255,215,0,0.2),rgba(255,215,0,0.05));color:var(--gold);border:1px solid rgba(255,215,0,0.3);}
+  .result-level.good{background:linear-gradient(135deg,rgba(46,204,113,0.2),rgba(46,204,113,0.05));color:#2ecc71;border:1px solid rgba(46,204,113,0.3);}
+  .result-level.medium{background:linear-gradient(135deg,rgba(241,196,15,0.2),rgba(241,196,15,0.05));color:#f1c40f;border:1px solid rgba(241,196,15,0.3);}
+  .result-level.bad{background:linear-gradient(135deg,rgba(231,76,60,0.2),rgba(231,76,60,0.05));color:#e74c3c;border:1px solid rgba(231,76,60,0.3);}
+  .result-level.awful{background:linear-gradient(135deg,rgba(127,140,141,0.2),rgba(127,140,141,0.05));color:#95a5a6;border:1px solid rgba(127,140,141,0.3);}
+
+  .result-subtitle{font-size:13px;color:var(--text-muted);margin-top:8px;letter-spacing:1px;}
+
+  /* Hexagram Display */
+  .hexagram-display{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    margin:20px 0;padding:16px;
+    background:rgba(255,255,255,0.02);border-radius:12px;
+  }
+  .hexagram-line{display:flex;gap:8px;align-items:center;justify-content:center;min-height:14px;}
+  .hexagram-line .yao{
+    width:48px;height:8px;border-radius:2px;
+    transition:all 0.4s;
+  }
+  .hexagram-line .yao.yang{background:var(--gold);}
+  .hexagram-line .yao.yin{
+    width:20px;background:var(--gold);opacity:0.7;
+  }
+  .hexagram-line .yao.laoyang{
+    background:var(--gold);box-shadow:0 0 8px var(--gold);height:8px;
+    position:relative;
+  }
+  .hexagram-line .yao.laoyin{
+    width:20px;background:var(--gold);opacity:0.5;height:8px;
+    box-shadow:0 0 8px rgba(255,215,0,0.3);position:relative;
+  }
+  .hexagram-line .yao.laoyang::after{
+    content:'○';position:absolute;top:-12px;right:-14px;
+    font-size:10px;color:var(--gold);line-height:1;
+  }
+  .hexagram-line .yao.laoyin::after{
+    content:'×';position:absolute;top:-12px;right:-14px;
+    font-size:10px;color:rgba(255,215,0,0.5);line-height:1;
+  }
+  .hexagram-name{
+    font-size:14px;color:var(--gold-dark);margin-top:8px;letter-spacing:2px;
+  }
+
+  /* Fortune Details */
+  .fortune-details{margin-top:16px;}
+  .fortune-row{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:10px 0;border-bottom:1px solid rgba(255,215,0,0.06);
+  }
+  .fortune-row:last-child{border-bottom:none;}
+  .fortune-row .ficon{font-size:18px;flex-shrink:0;margin-top:1px;}
+  .fortune-row .fcontent{flex:1;}
+  .fortune-row .ftitle{font-size:13px;color:var(--gold-dark);font-weight:600;margin-bottom:2px;}
+  .fortune-row .fdesc{font-size:12px;color:var(--text-muted);line-height:1.6;}
+
+  /* Stars */
+  .stars{display:flex;gap:4px;justify-content:center;margin:12px 0;}
+  .stars .star{font-size:22px;color:var(--gold);filter:drop-shadow(0 0 4px rgba(255,215,0,0.4));}
+  .stars .star.dim{color:rgba(255,215,0,0.15);filter:none;}
+
+  /* Disclaimer */
+  .disclaimer{
+    text-align:center;font-size:11px;color:var(--text-muted);
+    padding:20px 0 10px;opacity:0.5;line-height:1.8;
+  }
+
+  /* Toast */
+  .toast{
+    position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);
+    background:rgba(192,57,43,0.95);color:#fff;padding:10px 24px;
+    border-radius:50px;font-size:13px;z-index:999;
+    transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    backdrop-filter:blur(10px);border:1px solid rgba(255,215,0,0.2);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  /* Particles */
+  .particle{
+    position:fixed;pointer-events:none;z-index:998;
+    font-size:16px;
+    animation:particleFly 1.5s ease-out forwards;
+  }
+  @keyframes particleFly{
+    0%{opacity:1;transform:translateY(0) scale(1);}
+    100%{opacity:0;transform:translateY(-120px) scale(0.3) rotate(45deg);}
+  }
+
+  /* Responsive */
+  @media(max-width:380px){
+    .header-title{font-size:22px;letter-spacing:4px;}
+    .date-block .val{font-size:22px;}
+    .coin{width:52px;height:52px;font-size:20px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-title">今日财运</div>
+    <div class="header-sub">六爻财运预测</div>
+    <div class="header-line"></div>
+  </div>
+
+  <!-- 1. 时间信息 -->
+  <div class="card">
+    <div class="card-label">今日时辰</div>
+    <div class="date-display">
+      <div class="date-block"><div class="val" id="dYear"></div><div class="label">年</div></div>
+      <div class="date-block"><div class="val" id="dMonth"></div><div class="label">月</div></div>
+      <div class="date-block"><div class="val" id="dDay"></div><div class="label">日</div></div>
+    </div>
+    <div class="date-weekday" id="dWeekday"></div>
+    <div class="lunar-info" id="lunarInfo"></div>
+
+    <div class="yiji-grid">
+      <div class="yiji-box yi">
+        <div class="tag">✦ 今日宜</div>
+        <div class="items" id="yiList"></div>
+      </div>
+      <div class="yiji-box ji">
+        <div class="tag">✦ 今日忌</div>
+        <div class="items" id="jiList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 个人信息 -->
+  <div class="card">
+    <div class="card-label">命主信息</div>
+    <div class="form-group">
+      <label class="form-label">性别</label>
+      <div class="gender-selector">
+        <div class="gender-btn active" data-gender="male" onclick="selectGender(this)">
+          <span class="icon">乾</span> 男
+        </div>
+        <div class="gender-btn" data-gender="female" onclick="selectGender(this)">
+          <span class="icon">坤</span> 女
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">出生年月日</label>
+      <div class="birthday-row">
+        <select class="bday-select" id="birthYear"></select>
+        <select class="bday-select" id="birthMonth"></select>
+        <select class="bday-select" id="birthDay"></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 占卜区域 -->
+  <div class="card">
+    <div class="card-label">六爻占卜</div>
+    <div class="divination-area">
+      <div class="coins-container">
+        <div class="coin" id="coin1"><span class="char">元</span></div>
+        <div class="coin" id="coin2"><span class="char">亨</span></div>
+        <div class="coin" id="coin3"><span class="char">利</span></div>
+      </div>
+      <button class="div-btn" id="divBtn" onclick="startDivination()">摇 钱 占 卜</button>
+    </div>
+  </div>
+
+  <!-- 5. 结果展示 -->
+  <div class="card result-area" id="resultArea">
+    <div class="card-label">占卜结果</div>
+    <div class="result-header">
+      <div class="result-level" id="resultLevel"></div>
+      <div class="result-subtitle" id="resultSubtitle"></div>
+    </div>
+
+    <div class="stars" id="starsDisplay"></div>
+
+    <div class="hexagram-display" id="hexagramDisplay"></div>
+
+    <div class="fortune-details" id="fortuneDetails"></div>
+  </div>
+
+  <div class="disclaimer">
+    本工具仅供娱乐参考，不构成任何投资或购彩建议<br>理性消费，量力而行 🍀
+  </div>
+</div>
+
+<script>
+// ============ DATA ============
+
+const Tiangan = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const Dizhi = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const Shengxiao = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+
+const WeekdayNames = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+
+// 宜忌库 - 根据日期种子选取
+const YiOptions = [
+  ['求财','开市','交易','纳财','签约','投资','理财','购物'],
+  ['出行','会友','聚餐','约会','告白','搬家','入职','签约'],
+  ['祈福','祭祀','安床','装修','动土','嫁娶','入学','考试'],
+  ['运动','登山','钓鱼','种植','养生','读书','创作','学习'],
+  ['扫舍','整理','断舍离','还债','储蓄','定投','加薪','升职']
+];
+
+const JiOptions = [
+  ['借贷','赌博','冲动消费','大额投资','借钱他人','赊账','担保'],
+  ['争吵','翻脸','跳槽','辞职','搬家远行','走夜路','独处'],
+  ['酗酒','暴食','熬夜','开刀','上诉讼','激烈运动','危险活动'],
+  ['占卜他人','窥探隐私','散播流言','搬弄是非','背信弃义'],
+  ['贪婪','急躁','恐惧','犹豫','侥幸','跟风','盲目']
+];
+
+// 六十四卦精选财运相关卦象
+const Hexagrams = [
+  {name:'乾为天',symbol:'☰☰',fortune:'great',star:5,desc:'天行健，君子以自强不息。今日财运极佳，适合刮大额彩票，贵人相助，财运亨通。',advice:'宜果断出手，把握今日良机。'},
+  {name:'天火同人',symbol:'☰☲',fortune:'great',star:5,desc:'同人于野，利涉大川。今日贵人运旺，有望获得意外之财，刮彩中奖概率极高。',advice:'适合与朋友同去刮彩，分享好运。'},
+  {name:'火天大有',symbol:'☲☰',fortune:'great',star:5,desc:'大有元亨，大车以载。今日天降横财之象，财运通达，万事顺遂。',advice:'今日适合刮大额彩票，大有收获。'},
+  {name:'地天泰',symbol:'☷☰',fortune:'great',star:5,desc:'天地交泰，万物通达。上下和顺，财运大开，今日刮彩运势极佳。',advice:'天时地利人和，放心刮彩。'},
+  {name:'风雷益',symbol:'☴☳',fortune:'good',star:4,desc:'损上益下，民说无疆。今日有进益之象，刮彩可小有收获，积少成多。',advice:'适合小额多次刮彩，聚沙成塔。'},
+  {name:'水雷屯',symbol:'☵☳',fortune:'good',star:4,desc:'元亨利贞，勿用有攸往。虽起步艰难，但终有大成，刮彩需耐心。',advice:'虽小有波折，但最终会收获惊喜。'},
+  {name:'泽天夬',symbol:'☱☰',fortune:'good',star:4,desc:'扬于王庭，刚决柔也。今日运势刚健果断，财运有突破。',advice:'宜果断决策，不可犹豫不决。'},
+  {name:'山天大畜',symbol:'☶☰',fortune:'good',star:4,desc:'大畜利贞，不家食吉。今日有积蓄之象，刮彩收获可期。',advice:'适合量力而行，稳步积累。'},
+  {name:'地风升',symbol:'☷☴',fortune:'good',star:4,desc:'元亨，用见大人。积小成大，今日刮彩运势上升。',advice:'从小额开始，逐步加大投注。'},
+  {name:'泽山咸',symbol:'☱☶',fortune:'good',star:4,desc:'亨利贞，天地感而万物化生。今日灵感好，直觉敏锐，选号运佳。',advice:'相信直觉，选择第一感觉的彩票。'},
+  {name:'火地晋',symbol:'☲☷',fortune:'good',star:4,desc:'明出地上，晋。光明磊落，财运稳步上升。',advice:'适合刮刮乐类，光明正大迎好运。'},
+  {name:'水泽节',symbol:'☵☱',fortune:'medium',star:3,desc:'亨，苦节不可贞。节制为宜，今日财运平平，量力而行。',advice:'小试牛刀即可，切勿贪心。'},
+  {name:'山泽损',symbol:'☱☶',fortune:'medium',star:3,desc:'损下益上，其道上行。今日有损有得，刮彩盈亏参半。',advice:'适可而止，保本为上。'},
+  {name:'风水涣',symbol:'☵☴',fortune:'medium',star:3,desc:'利涉大川，利贞。运势散而不聚，小有收获但不稳定。',advice:'分散投注比集中投注好。'},
+  {name:'雷山小过',symbol:'☳☶',fortune:'medium',star:3,desc:'亨利贞，可小事不可大事。今日宜小不宜大，小额刮彩即可。',advice:'切记量力而行，小刮怡情。'},
+  {name:'天泽履',symbol:'☰☱',fortune:'medium',star:3,desc:'履虎尾，不咥人，亨。需小心谨慎，运势中平。',advice:'谨慎选择彩票种类，三思而后行。'},
+  {name:'泽地萃',symbol:'☱☷',fortune:'medium',star:3,desc:'利见大人，亨利贞。有汇聚之象，但需等待时机。',advice:'可以刮，但不要抱太大期望。'},
+  {name:'地水师',symbol:'☷☵',fortune:'bad',star:2,desc:'贞，丈人吉，无咎。今日运势低迷，需以守为主。',advice:'今日不宜刮彩，建议休息调整。'},
+  {name:'坎为水',symbol:'☵☵',fortune:'bad',star:2,desc:'有孚维心亨，行有尚。水流不畅，财运受阻。',advice:'财不入门，今日宜静不宜动。'},
+  {name:'山火贲',symbol:'☶☲',fortune:'bad',star:2,desc:'亨，小利有攸往。表面光鲜但内里不足，小心竹篮打水。',advice:'看着诱人，实则陷阱，谨慎为妙。'},
+  {name:'天水讼',symbol:'☰☵',fortune:'bad',star:2,desc:'有孚窒惕，中吉终凶。争端之象，易有纠纷。',advice:'今日不宜参与任何彩票游戏。'},
+  {name:'雷地豫',symbol:'☳☷',fortune:'bad',star:1,desc:'利建侯行师。看似安乐实则暗涌，小心为上。',advice:'别被"今天就试试"的想法骗了。'},
+  {name:'地雷复',symbol:'☷☳',fortune:'bad',star:1,desc:'亨，出入无疾。反复折腾，财运不顺，宜休养生息。',advice:'省下今天的彩票钱，改天再说。'},
+  {name:'山地剥',symbol:'☶☷',fortune:'awful',star:1,desc:'不利有攸往。剥落之象，财运极差，切勿冲动。',advice:'今日绝对不宜刮彩，保住钱包！'}
+];
+
+// ============ STATE ============
+let selectedGender = 'male';
+let isDivining = false;
+let currentHexagram = null;
+
+// ============ UTILITIES ============
+function seedRandom(seed) {
+  // 将大种子哈希为 32 位整数，避免乘法溢出产生 NaN
+  let s = 0;
+  const str = String(seed);
+  for (let i = 0; i < str.length; i++) {
+    s = ((s << 5) - s + str.charCodeAt(i)) | 0;
+  }
+  if (s <= 0) s = 1;
+  return function() {
+    s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff;
+    return s / 0x7fffffff;
+  };
+}
+
+function getDateSeed() {
+  const d = new Date();
+  return d.getFullYear() * 10000 + (d.getMonth()+1) * 100 + d.getDate();
+}
+
+function getDayOfYear() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const diff = now - start;
+  return Math.floor(diff / 86400000);
+}
+
+function getTianganIndex(year) {
+  return (year - 4) % 10;
+}
+
+function getDizhiIndex(year) {
+  return (year - 4) % 12;
+}
+
+function getGanzhi(year) {
+  return Tiangan[getTianganIndex(year)] + Dizhi[getDizhiIndex(year)];
+}
+
+function getShengxiao(year) {
+  return Shengxiao[getDizhiIndex(year)];
+}
+
+// 简单农历月份估算（仅用于展示，非精确农历）
+function getApproxLunarYear(date) {
+  const y = date.getFullYear();
+  const m = date.getMonth() + 1;
+  const lunarNewYearDates = [
+    [2024,1,29],[2025,1,29],[2026,2,17],[2027,2,6],[2028,1,26],
+    [2029,2,13],[2030,2,3]
+  ];
+  let lunarYear = y;
+  for (let i = lunarNewYearDates.length - 1; i >= 0; i--) {
+    const [ly,lm,ld] = lunarNewYearDates[i];
+    if (date >= new Date(ly, lm-1, ld)) {
+      lunarYear = ly;
+      break;
+    } else {
+      lunarYear = ly - 1;
+    }
+  }
+  return lunarYear;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function spawnParticles(count) {
+  const emojis = ['🪙','💰','✨','🌟','🍀','🎆','🎇','🧧','💎','🎪'];
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      p.style.left = (Math.random() * 80 + 10) + '%';
+      p.style.top = (Math.random() * 40 + 30) + '%';
+      p.style.fontSize = (Math.random() * 14 + 14) + 'px';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1500);
+    }, i * 100);
+  }
+}
+
+// ============ MODULE 1: TIME INFO ============
+function initDateTime() {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+
+  document.getElementById('dYear').textContent = y;
+  document.getElementById('dMonth').textContent = String(m).padStart(2, '0');
+  document.getElementById('dDay').textContent = String(d).padStart(2, '0');
+  document.getElementById('dWeekday').textContent = WeekdayNames[now.getDay()];
+
+  // 天干地支
+  const lunarY = getApproxLunarYear(now);
+  const ganzhi = getGanzhi(lunarY);
+  const sx = getShengxiao(lunarY);
+  const tgNow = Tiangan[getTianganIndex(y)];
+  const dzNow = Dizhi[getDizhiIndex(y)];
+
+  document.getElementById('lunarInfo').textContent =
+    `${ganzhi}年（${sx}年）${tgNow}${dzNow}日 · 农历${lunarY}年`;
+
+  // 宜忌选取（基于日期种子）
+  const rng = seedRandom(getDateSeed());
+  const yiPool = YiOptions[Math.floor(rng() * YiOptions.length)];
+  const jiPool = JiOptions[Math.floor(rng() * JiOptions.length)];
+
+  // 打乱并取前4个
+  const shuffle = arr => { const a = [...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+  const yiItems = shuffle(yiPool).slice(0, 4);
+  const jiItems = shuffle(jiPool).slice(0, 4);
+
+  document.getElementById('yiList').innerHTML = yiItems.map(i => `<span>${i}</span>`).join('');
+  document.getElementById('jiList').innerHTML = jiItems.map(i => `<span>${i}</span>`).join('');
+}
+
+// ============ MODULE 2: PERSONAL INFO ============
+function selectGender(el) {
+  document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedGender = el.dataset.gender;
+}
+
+function getBirthday() {
+  var y = document.getElementById('birthYear').value;
+  var m = document.getElementById('birthMonth').value;
+  var d = document.getElementById('birthDay').value;
+  return y && m && d ? y + '-' + String(m).padStart(2,'0') + '-' + String(d).padStart(2,'0') : '';
+}
+
+function initBirthdaySelectors() {
+  var yearSel = document.getElementById('birthYear');
+  var monthSel = document.getElementById('birthMonth');
+  var daySel = document.getElementById('birthDay');
+  var now = new Date();
+
+  // 年
+  for (var y = now.getFullYear(); y >= 1940; y--) {
+    var opt = document.createElement('option');
+    opt.value = y; opt.textContent = y + '年';
+    yearSel.appendChild(opt);
+  }
+
+  // 月
+  for (var m = 1; m <= 12; m++) {
+    var opt = document.createElement('option');
+    opt.value = m; opt.textContent = m + '月';
+    monthSel.appendChild(opt);
+  }
+
+  // 日（默认31天，切月时更新）
+  function updateDays() {
+    var selYear = parseInt(yearSel.value) || now.getFullYear();
+    var selMonth = parseInt(monthSel.value) || 1;
+    var daysInMonth = new Date(selYear, selMonth, 0).getDate();
+    var prevDay = parseInt(daySel.value) || 1;
+    daySel.innerHTML = '';
+    for (var d = 1; d <= daysInMonth; d++) {
+      var opt = document.createElement('option');
+      opt.value = d; opt.textContent = d + '日';
+      daySel.appendChild(opt);
+    }
+    daySel.value = Math.min(prevDay, daysInMonth);
+  }
+
+  yearSel.addEventListener('change', updateDays);
+  monthSel.addEventListener('change', updateDays);
+  updateDays();
+}
+
+// ============ MODULE 3: 六爻占卜 ============
+function startDivination() {
+  if (isDivining) return;
+
+  const birthday = getBirthday();
+  if (!birthday) {
+    showToast('请先选择出生年月日');
+    return;
+  }
+
+  isDivining = true;
+  var btn = document.getElementById('divBtn');
+  btn.disabled = true;
+  btn.textContent = '占 卜 中 …';
+  document.getElementById('resultArea').classList.remove('show');
+
+  try {
+    var seed = String(getDateSeed()) + birthday + (selectedGender === 'male' ? 'M' : 'F');
+    var rng = seedRandom(seed);
+    var yaos = [];
+    for (var i = 0; i < 6; i++) {
+      var c1 = Math.floor(rng() * 2);
+      var c2 = Math.floor(rng() * 2);
+      var c3 = Math.floor(rng() * 2);
+      var sum = c1 + c2 + c3;
+      var type = sum === 3 ? 'laoyang' : sum === 2 ? 'yang' : sum === 1 ? 'yin' : 'laoyin';
+      yaos.push({ type: type, coins: [c1, c2, c3] });
+    }
+
+    var safetyTimer = setTimeout(function() {
+      if (isDivining) { finishDivination(); showToast('占卜完成'); }
+    }, 5000);
+
+    animateCoins(0, yaos, function() {
+      clearTimeout(safetyTimer);
+      try {
+        var hexRng = seedRandom(seed + '_hex');
+        var idx = Math.floor(hexRng() * Hexagrams.length);
+        idx = Math.max(0, Math.min(idx, Hexagrams.length - 1));
+        currentHexagram = Hexagrams[idx];
+        showResult(currentHexagram, yaos);
+        if (currentHexagram.star >= 4) spawnParticles(8);
+        else if (currentHexagram.star >= 3) spawnParticles(3);
+      } catch (e) { console.error('占卜结果出错:', e); }
+      finishDivination();
+    });
+  } catch (e) {
+    console.error('占卜出错:', e);
+    finishDivination();
+  }
+}
+
+function finishDivination() {
+  isDivining = false;
+  var btn = document.getElementById('divBtn');
+  if (btn) { btn.disabled = false; btn.textContent = '摇 钱 占 卜'; }
+}
+
+function animateCoins(yaoIndex, yaos, callback) {
+  if (yaoIndex >= 6) {
+    callback();
+    return;
+  }
+
+  const yao = yaos[yaoIndex];
+  const coins = [document.getElementById('coin1'), document.getElementById('coin2'), document.getElementById('coin3')];
+
+  // 更新铜钱文字
+  const chars = ['元','亨','利'];
+  coins.forEach((c, i) => {
+    c.querySelector('.char').textContent = yao.coins[i] === 1 ? chars[i] : '背';
+  });
+
+  // 添加旋转动画
+  coins.forEach(c => {
+    c.classList.remove('spinning');
+    void c.offsetWidth; // 触发重排
+    c.classList.add('spinning');
+  });
+
+  setTimeout(() => {
+    animateCoins(yaoIndex + 1, yaos, callback);
+  }, 500);
+}
+
+// ============ MODULE 4: RESULT DISPLAY ============
+
+function showResult(hex, yaos) {
+  // 等级文字
+  const levelText = {
+    great: '🏆 大吉',
+    good: '✨ 中吉',
+    medium: '⚖️ 平',
+    bad: '📉 小凶',
+    awful: '💀 大凶'
+  };
+  const subtitles = {
+    great: '天降横财，刮彩必中！',
+    good: '财运亨通，小有斩获！',
+    medium: '平平淡淡，量力而行。',
+    bad: '财运低迷，谨慎为妙。',
+    awful: '不宜刮彩，守住钱包！'
+  };
+
+  document.getElementById('resultLevel').textContent = levelText[hex.fortune];
+  document.getElementById('resultLevel').className = 'result-level ' + hex.fortune;
+  document.getElementById('resultSubtitle').textContent = subtitles[hex.fortune];
+
+  // 星星
+  let starsHtml = '';
+  for (let i = 0; i < 5; i++) {
+    starsHtml += `<span class="star ${i < hex.star ? '' : 'dim'}">${i < hex.star ? '★' : '☆'}</span>`;
+  }
+  document.getElementById('starsDisplay').innerHTML = starsHtml;
+
+  // 卦象展示（从上到下：第6爻在最上）
+  let hexHtml = '';
+  for (let i = 5; i >= 0; i--) {
+    const yao = yaos[i];
+    let yaoHtml;
+    if (yao.type === 'yang' || yao.type === 'laoyang') {
+      yaoHtml = `<div class="yao ${yao.type}"></div>`;
+    } else {
+      yaoHtml = `<div class="yao ${yao.type}"></div><div class="yao ${yao.type}"></div>`;
+    }
+    hexHtml += `<div class="hexagram-line">${yaoHtml}</div>`;
+  }
+  hexHtml += `<div class="hexagram-name">${hex.symbol} ${hex.name}</div>`;
+  document.getElementById('hexagramDisplay').innerHTML = hexHtml;
+
+  // 详细信息
+  const detailHtml = `
+    <div class="fortune-row">
+      <div class="ficon">📜</div>
+      <div class="fcontent">
+        <div class="ftitle">卦象解析</div>
+        <div class="fdesc">${hex.desc}</div>
+      </div>
+    </div>
+    <div class="fortune-row">
+      <div class="ficon">💡</div>
+      <div class="fcontent">
+        <div class="ftitle">刮彩建议</div>
+        <div class="fdesc">${hex.advice}</div>
+      </div>
+    </div>
+    <div class="fortune-row">
+      <div class="ficon">🎯</div>
+      <div class="fcontent">
+        <div class="ftitle">推荐彩票类型</div>
+        <div class="fdesc">${getLotteryRecommendation(hex.fortune)}</div>
+      </div>
+    </div>
+    <div class="fortune-row">
+      <div class="ficon">💰</div>
+      <div class="fcontent">
+        <div class="ftitle">建议投入</div>
+        <div class="fdesc">${getBudgetAdvice(hex.fortune)}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('fortuneDetails').innerHTML = detailHtml;
+
+  // 显示结果
+  setTimeout(() => {
+    document.getElementById('resultArea').classList.add('show');
+  }, 200);
+}
+
+function getLotteryRecommendation(fortune) {
+  const recs = {
+    great: '🎯 推荐刮乐豪华版（¥20-50）、即开票大额系列',
+    good: '🎴 推荐刮乐标准版（¥10-20）、双色球/大乐透',
+    medium: '🃏 推荐刮乐迷你版（¥5-10）、体彩顶呱刮',
+    bad: '📍 推荐先观望，或仅尝试刮乐体验版（¥2-5）',
+    awful: '🚫 今日不建议购彩，省下这笔钱吃顿好的'
+  };
+  return recs[fortune];
+}
+
+function getBudgetAdvice(fortune) {
+  const budgets = {
+    great: '💰 今日可适当加大投入（建议不超过日收入10%），但请保持理性',
+    good: '💵 建议小额投注（¥20-50），见好就收',
+    medium: '🪙 建议最低投注（¥10以内），试试手气即可',
+    bad: '💛 建议预算不超过¥5，或者今天不刮',
+    awful: '🚫 今日财运为负，建议零投入。省下的钱就是赚到的钱！'
+  };
+  return budgets[fortune];
+}
+
+// ============ INIT ============
+document.addEventListener('DOMContentLoaded', () => {
+  initDateTime();
+  initBirthdaySelectors();
+});
+</script>
+</body>
+</html>
